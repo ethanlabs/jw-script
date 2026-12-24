@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+  <meta name="author" content="전윤상">
+  <title>JW Script</title>
+  <meta name="theme-color" content="#1D4ED8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="JW Script">
+  <style>
+    :root {
+      --ground: #F5F7FA;
+      --surface: #FFFFFF;
+      --fill: #F1F4F8;
+      --line: #E2E8F0;
+      --text: #0F172A;
+      --quiet: #475569;
+      --faint: #64748B;
+      --accent: #2563EB;
+      --accent-dark: #1D4ED8;
+      --accent-soft: #EFF6FF;
+      --danger: #DC2626;
+      --purple: #6D28D9;
+      --radius-card: 16px;
+      --radius-part: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #0B1120;
+        --surface: #131C2E;
+        --fill: #1E293B;
+        --line: #334155;
+        --text: #F8FAFC;
+        --quiet: #CBD5E1;
+        --faint: #94A3B8;
+        --accent: #3B82F6;
+        --accent-dark: #2563EB;
+        --accent-soft: rgba(59, 130, 246, 0.16);
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--ground);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-dark);
+      color: #FFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .chip-btn {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chip-btn.accent {
+      background: #16A34A;
+      border-color: #16A34A;
+      color: #FFF;
+    }
+
+    .chip-btn:active { opacity: 0.85; transform: scale(0.98); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 14px 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .field-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+
+    .field-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--quiet);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 13px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-part);
+      background: var(--fill);
+      color: var(--text);
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .input-wrap {
+      display: flex;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .icon-clear {
+      width: 46px;
+      min-width: 46px;
+      height: 46px;
+      border-radius: var(--radius-part);
+      border: 1px solid var(--line);
+      background: var(--fill);
+      color: var(--danger);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .recent-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--faint);
+    }
+
+    .lang-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .submit-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .submit-note {
+      font-size: 12px;
+      color: var(--faint);
+      line-height: 1.4;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .btn {
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: var(--radius-part);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active { opacity: 0.85; transform: scale(0.99); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #FFF; }
+    .btn.outline-primary { border-color: var(--accent); color: var(--accent); background: var(--surface); }
+    .btn.purple { background: var(--purple); border-color: var(--purple); color: #FFF; }
+    .btn.block { width: 100%; }
+
+    .status-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-part);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .status-box.show { display: block; }
+    .status-box.info { background: var(--accent-soft); color: var(--accent-dark); }
+    .status-box.error { background: rgba(220, 38, 38, 0.1); color: var(--danger); }
+
+    @media (prefers-color-scheme: dark) {
+      .status-box.info { color: #93C5FD; }
+      .status-box.error { color: #FCA5A5; }
+    }
+
+    .result-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .thumb {
+      width: 96px;
+      height: 54px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--fill);
+      flex-shrink: 0;
+    }
+
+    .video-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .video-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 4px;
+    }
+
+    .video-sub {
+      font-size: 13px;
+      color: var(--faint);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .video-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 4px;
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: var(--quiet);
+      cursor: pointer;
+    }
+
+    .opt-item input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin: 1px 0 0 0;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .script-area {
+      min-height: 440px;
+      resize: vertical;
+      line-height: 1.7;
+      font-size: 16px;
+      padding: 14px;
+      background: var(--surface);
+    }
+
+    .count-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--faint);
+      margin-top: 6px;
+    }
+
+    .terms-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--quiet);
+    }
+
+    .terms-list li { margin-bottom: 5px; }
+    .terms-list a { color: var(--accent); }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--faint);
+      margin-top: 16px;
+    }
+
+    /* Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .overlay.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      max-width: 520px;
+      width: 100%;
+      padding: 20px;
+      border: 1px solid var(--line);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal h3 {
+      margin: 0 0 12px 0;
+      font-size: 17px;
+    }
+
+    .example-box {
+      background: var(--fill);
+      border-radius: var(--radius-part);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      word-break: break-all;
+      margin-bottom: 10px;
+      color: var(--quiet);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #FFF;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .vtt-manual-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+      text-decoration: underline;
+    }
+
+    @media print {
+      body { background: #FFF !important; color: #000 !important; }
+      .topbar, #inputCard, .result-controls, #termsCard, footer, .count-row, .video-link, .toast, .overlay { display: none !important; }
+      .app { max-width: none; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .result-grid { display: block; }
+      .script-area {
+        border: none !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+        font-size: 12pt !important;
+        line-height: 1.7 !important;
+        color: #000 !important;
+      }
+      .thumb { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">CC</span>
+        <span class="brand-title">JW Script</span>
+      </div>
+      <div class="top-actions">
+        <button class="chip-btn accent" type="button" id="exampleBtn">URL 예시</button>
+      </div>
+    </header>
+
+    <section class="card" id="inputCard">
+      <h2 class="card-title">동영상 정보</h2>
+
+      <div class="field-row">
+        <label class="field-label" for="langSelect">언어</label>
+        <div>
+          <select class="select" id="langSelect">
+            <option value="KO">한국어 / KO</option>
+            <option value="E">영어 / E</option>
+            <option value="J">일본어 / J</option>
+            <option value="CHS">중국어 (간체) / CHS</option>
+            <option value="CH">중국어 (번체) / CH</option>
+            <option value="U">러시아어 / U</option>
+            <option value="K">우크라이나어 / K</option>
+            <option value="SI">타이어 / SI</option>
+            <option value="S">스페인어 / S</option>
+            <option value="F">프랑스어 / F</option>
+            <option value="X">독일어 / X</option>
+            <option value="T">포르투갈어 / T</option>
+            <option value="IN">인도네시아어 / IN</option>
+            <option value="VT">베트남어 / VT</option>
+            <option value="TG">필리핀어 / TG</option>
+          </select>
+          <div class="recent-wrap" id="recentLangWrap" style="display:none;">
+            <span>최근 사용:</span>
+            <button type="button" class="lang-pill" id="recentLangBtn"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label class="field-label" for="urlInput">주소 또는 키</label>
+        <div class="input-wrap">
+          <input class="input" type="text" id="urlInput" placeholder="예) https://www.jw.org/finder?... 또는 pub-jwb-115_7_VIDEO" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+          <button type="button" class="icon-clear" id="clearBtn" aria-label="입력 지우기">×</button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label class="field-label" for="latestSelect">최신 동영상</label>
+        <div class="input-wrap">
+          <select class="select" id="latestSelect">
+            <option value="">불러오는 중...</option>
+          </select>
+          <button type="button" class="btn" id="refreshLatestBtn" title="목록 새로고침" style="min-width:46px; padding:0 12px;">↻</button>
+        </div>
+      </div>
+
+      <div class="submit-bar">
+        <div class="submit-note">
+          스크립트를 불러오면 아래 이용 안내에 동의한 것으로 간주합니다.<br>
+          <button type="button" class="vtt-manual-btn" id="vttUploadBtn">직접 VTT 파일 열기</button>
+          <input type="file" id="vttFileInput" accept=".vtt,.txt,text/vtt,text/plain" style="display:none;">
+        </div>
+        <button type="button" class="btn primary" id="fetchBtn">불러오기</button>
+      </div>
+
+      <div class="status-box" id="statusBox"></div>
+    </section>
+
+    <section class="card" id="resultCard" style="display:none;">
+      <div class="result-head">
+        <img class="thumb" id="videoThumb" alt="" style="display:none;">
+        <div class="video-meta">
+          <div class="video-title" id="videoTitle">동영상 제목</div>
+          <div class="video-sub">
+            <span id="videoDuration"></span>
+            <a class="video-link" id="videoOpenLink" href="#" target="_blank" rel="noopener" style="display:none;">동영상 보기 ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-grid">
+        <div class="result-controls">
+          <div class="action-stack">
+            <button type="button" class="btn primary block" id="copyBtn">복사</button>
+            <button type="button" class="btn primary block" id="txtBtn">텍스트 파일(TXT)로 저장</button>
+            <button type="button" class="btn outline-primary block" id="vttBtn">자막 파일(VTT)로 저장</button>
+            <button type="button" class="btn purple block" id="printBtn">인쇄 또는 문서 파일(PDF)로 저장</button>
+          </div>
+
+          <div class="opt-list">
+            <label class="opt-item">
+              <input type="checkbox" id="optNoTime" checked>
+              <span>타임스탬프 제거</span>
+            </label>
+            <label class="opt-item">
+              <input type="checkbox" id="optNoDoubleNL" checked>
+              <span>이중개행 제거</span>
+            </label>
+            <label class="opt-item">
+              <input type="checkbox" id="optJoinNonPunct" checked>
+              <span>특수문자로 끝나지 않는 줄의 개행 제거 (한국어/영어)</span>
+            </label>
+            <label class="opt-item">
+              <input type="checkbox" id="optJoinAfterQuote">
+              <span>따옴표(", ')로 끝나는 줄의 개행 제거</span>
+            </label>
+            <label class="opt-item">
+              <input type="checkbox" id="optTagToBracket" checked>
+              <span>강조표시용 태그를 대괄호([, ])로 치환</span>
+            </label>
+            <label class="opt-item">
+              <input type="checkbox" id="optJoinInsideQuote" checked>
+              <span>따옴표(", ') 사이의 개행 제거</span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <textarea class="textarea script-area" id="scriptArea" aria-label="추출된 스크립트"></textarea>
+          <div class="count-row">
+            <span id="charCount">0자</span>
+            <span id="lineCount">0줄</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="termsCard">
+      <h2 class="card-title">안내 및 저작권</h2>
+      <ul class="terms-list">
+        <li>개인 성경 연구 및 시청한 동영상 복습·정리 용도로 만들어졌습니다.</li>
+        <li>이 도구는 서버를 거치지 않고 브라우저에서 <strong>jw.org</strong> 공개 자막(VTT)과 정보를 직접 불러와 다듬어 줍니다. 어떠한 URL·스크립트도 외부 서버에 저장하지 않습니다.</li>
+        <li>JW.ORG는 Watch Tower Bible and Tract Society of Pennsylvania의 등록 상표이며, 스크립트와 썸네일의 지적 재산권은 Watch Tower에 있습니다.</li>
+        <li>자막 파일이 제공되지 않는 발췌 영상 등은 추출되지 않을 수 있습니다.</li>
+      </ul>
+    </section>
+
+    <footer>제작 · 전윤상</footer>
+  </div>
+
+  <!-- URL Example Modal -->
+  <div class="overlay" id="exampleModal" role="dialog" aria-modal="true" aria-labelledby="exampleModalTitle">
+    <div class="modal">
+      <h3 id="exampleModalTitle">지원하는 주소 / 키 예시</h3>
+      <div class="example-box">
+        <strong>jw.org 공유 링크 (finder)</strong><br>
+        https://www.jw.org/finder?locale=ko&amp;item=pub-jwb-115_7_VIDEO&amp;applanguage=KO
+      </div>
+      <div class="example-box">
+        <strong>미디어 키 직접 입력</strong><br>
+        pub-jwb-115_7_VIDEO
+      </div>
+      <div class="example-box">
+        <strong>VTT 자막 파일 직접 주소</strong><br>
+        https://cfp2.jw-cdn.org/a/229cde1/1/o/jwb-115_KO_07.vtt
+      </div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button type="button" class="btn outline-primary" style="flex:1;" id="trySampleBtn">샘플 넣어 보기</button>
+        <button type="button" class="btn primary" style="flex:1;" id="closeExampleBtn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function() {
+      const LANG_NAMES = {
+        KO: '한국어', E: '영어', J: '일본어', CHS: '중국어(간체)', CH: '중국어(번체)',
+        U: '러시아어', K: '우크라이나어', SI: '타이어', S: '스페인어', F: '프랑스어',
+        X: '독일어', T: '포르투갈어', IN: '인도네시아어', VT: '베트남어', TG: '필리핀어'
+      };
+
+      const OPT_IDS = [
+        'optNoTime', 'optNoDoubleNL', 'optJoinNonPunct',
+        'optJoinAfterQuote', 'optTagToBracket', 'optJoinInsideQuote'
+      ];
+
+      let rawVtt = '';
+      let currentTitle = 'jw-script';
+      let currentLang = 'KO';
+      let latestItems = [];
+
+      const $ = id => document.getElementById(id);
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function setStatus(msg, kind = 'info') {
+        const el = $('statusBox');
+        if (!msg) {
+          el.className = 'status-box';
+          el.textContent = '';
+          return;
+        }
+        el.className = `status-box show ${kind}`;
+        el.textContent = msg;
+      }
+
+      function savePrefs() {
+        try {
+          const opts = {};
+          OPT_IDS.forEach(id => { opts[id] = $(id).checked; });
+          localStorage.setItem('jwscript_opts', JSON.stringify(opts));
+          localStorage.setItem('jwscript_lang', $('langSelect').value);
+        } catch (e) {}
+      }
+
+      function loadPrefs() {
+        try {
+          const savedLang = localStorage.getItem('jwscript_lang');
+          if (savedLang && LANG_NAMES[savedLang]) {
+            $('langSelect').value = savedLang;
+            currentLang = savedLang;
+            $('recentLangBtn').textContent = LANG_NAMES[savedLang];
+            $('recentLangWrap').style.display = 'flex';
+          }
+          const raw = localStorage.getItem('jwscript_opts');
+          if (raw) {
+            const opts = JSON.parse(raw);
+            OPT_IDS.forEach(id => {
+              if (typeof opts[id] === 'boolean') $(id).checked = opts[id];
+            });
+          }
+        } catch (e) {}
+      }
+
+      function sanitizeFilename(name) {
+        return String(name || 'jw-script')
+          .replace(/[\\/:*?"<>|]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 80) || 'jw-script';
+      }
+
+      function formatDuration(sec) {
+        const s = Math.round(Number(sec) || 0);
+        if (s <= 0) return '';
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const rem = s % 60;
+        if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+        return `${m}:${String(rem).padStart(2, '0')}`;
+      }
+
+      // Parse user input into a jw.org lookup descriptor
+      function parseInput(input) {
+        const trimmed = String(input || '').trim();
+        if (!trimmed) return null;
+
+        // Direct VTT URL
+        if (/^https?:\/\/.+\.vtt(\?.*)?$/i.test(trimmed)) {
+          return { kind: 'vtt', url: trimmed };
+        }
+
+        // Direct media key (e.g. pub-jwb-115_7_VIDEO or pub-osg_16_VIDEO)
+        if (/^(pub-[a-z0-9_-]+|docid-\d+_[a-z0-9_-]+)$/i.test(trimmed)) {
+          return { kind: 'lank', lank: trimmed };
+        }
+
+        // Parse URL
+        try {
+          const u = new URL(trimmed);
+          const item = u.searchParams.get('item') || u.searchParams.get('lank');
+          const wtlocale = u.searchParams.get('wtlocale') || u.searchParams.get('applanguage');
+          if (item) {
+            return { kind: 'lank', lank: item, lang: wtlocale ? wtlocale.toUpperCase() : null };
+          }
+          // pub + issue + track parameters
+          const pub = u.searchParams.get('pub');
+          if (pub) {
+            return {
+              kind: 'pub',
+              pub,
+              issue: u.searchParams.get('issue') || '',
+              track: u.searchParams.get('track') || '',
+              lang: wtlocale ? wtlocale.toUpperCase() : null
+            };
+          }
+          // Hash path like #ko/mediaitems/LatestVideos/pub-jwb-115_7_VIDEO
+          const hashMatch = (u.hash || '').match(/(pub-[a-z0-9_-]+|docid-\d+_[a-z0-9_-]+)/i);
+          if (hashMatch) {
+            return { kind: 'lank', lank: hashMatch[1] };
+          }
+          const pathMatch = (u.pathname || '').match(/(pub-[a-z0-9_-]+|docid-\d+_[a-z0-9_-]+)/i);
+          if (pathMatch) {
+            return { kind: 'lank', lank: pathMatch[1] };
+          }
+        } catch (e) {
+          // Try extracting pub-* token anywhere in text
+          const m = trimmed.match(/(pub-[a-z0-9_-]+|docid-\d+_[a-z0-9_-]+)/i);
+          if (m) return { kind: 'lank', lank: m[1] };
+        }
+
+        return { kind: 'unknown', raw: trimmed };
+      }
+
+      async function loadLatestVideos() {
+        const lang = $('langSelect').value || 'KO';
+        const sel = $('latestSelect');
+        sel.innerHTML = '<option value="">불러오는 중...</option>';
+        try {
+          const url = `https://b.jw-cdn.org/apis/mediator/v1/categories/${encodeURIComponent(lang)}/LatestVideos?detailed=1&limit=30`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          const media = (json && json.category && Array.isArray(json.category.media)) ? json.category.media : [];
+          latestItems = media;
+          sel.innerHTML = '<option value="">목록에서 고르기</option>';
+          media.forEach((m, idx) => {
+            const opt = document.createElement('option');
+            opt.value = String(idx);
+            const dur = m.durationFormattedMinSec ? ` (${m.durationFormattedMinSec})` : '';
+            opt.textContent = `${m.title || '제목 없음'}${dur}`;
+            sel.appendChild(opt);
+          });
+          if (media.length === 0) {
+            sel.innerHTML = '<option value="">최신 동영상 없음</option>';
+          }
+        } catch (e) {
+          latestItems = [];
+          sel.innerHTML = '<option value="">목록을 불러오지 못했어요</option>';
+        }
+      }
+
+      function pickSubtitleFile(files) {
+        if (!Array.isArray(files)) return null;
+        for (const f of files) {
+          if (f && f.subtitles && f.subtitles.url) {
+            return {
+              vttUrl: f.subtitles.url,
+              videoUrl: f.progressiveDownloadURL || (f.file && f.file.url) || '',
+              duration: f.duration || 0
+            };
+          }
+        }
+        return null;
+      }
+
+      function renderMediaResult(meta, vttText) {
+        rawVtt = vttText || '';
+        currentTitle = meta.title || 'JW Script';
+        $('videoTitle').textContent = currentTitle;
+        const durText = meta.durationText || formatDuration(meta.duration);
+        $('videoDuration').textContent = durText || '';
+
+        const thumb = $('videoThumb');
+        if (meta.thumbUrl) {
+          thumb.src = meta.thumbUrl;
+          thumb.style.display = 'block';
+        } else {
+          thumb.style.display = 'none';
+        }
+
+        const link = $('videoOpenLink');
+        if (meta.videoUrl) {
+          link.href = meta.videoUrl;
+          link.style.display = 'inline';
+        } else {
+          link.style.display = 'none';
+        }
+
+        $('resultCard').style.display = 'block';
+        applyFormat();
+        $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      async function fetchFromMediaItem(mediaItem) {
+        const picked = pickSubtitleFile(mediaItem.files);
+        if (!picked) {
+          setStatus('자막(스크립트)이 없는 동영상입니다. 발췌 영상이라면 원본 동영상으로 검색해 보세요.', 'error');
+          return;
+        }
+        setStatus('자막 파일을 내려받는 중...');
+        const vttRes = await fetch(picked.vttUrl);
+        if (!vttRes.ok) throw new Error(`자막을 가져오지 못했어요 (HTTP ${vttRes.status})`);
+        const vttText = await vttRes.text();
+        const imgs = mediaItem.images || {};
+        const thumbUrl = (imgs.wss && (imgs.wss.lg || imgs.wss.sm)) ||
+                         (imgs.pnr && (imgs.pnr.lg || imgs.pnr.sm)) ||
+                         (imgs.lsr && (imgs.lsr.lg || imgs.lsr.sm)) || '';
+        setStatus('');
+        renderMediaResult({
+          title: mediaItem.title || 'JW Script',
+          durationText: mediaItem.durationFormattedMinSec || '',
+          duration: picked.duration,
+          thumbUrl,
+          videoUrl: picked.videoUrl
+        }, vttText);
+      }
+
+      async function handleFetch() {
+        const rawInput = $('urlInput').value.trim();
+        const parsed = parseInput(rawInput);
+        if (!parsed) {
+          setStatus('동영상 주소나 미디어 키를 입력하거나 최신 동영상 목록에서 골라 주세요.', 'error');
+          return;
+        }
+
+        const lang = $('langSelect').value || 'KO';
+        currentLang = lang;
+        savePrefs();
+        $('recentLangBtn').textContent = LANG_NAMES[lang] || lang;
+        $('recentLangWrap').style.display = 'flex';
+
+        $('fetchBtn').disabled = true;
+        setStatus('동영상 정보를 불러오는 중...');
+
+        try {
+          if (parsed.kind === 'vtt') {
+            const res = await fetch(parsed.url);
+            if (!res.ok) throw new Error(`VTT 파일 오류 (HTTP ${res.status})`);
+            const text = await res.text();
+            setStatus('');
+            renderMediaResult({
+              title: parsed.url.split('/').pop().replace(/\.vtt.*$/i, '') || 'VTT 자막',
+              durationText: '',
+              thumbUrl: '',
+              videoUrl: ''
+            }, text);
+            return;
+          }
+
+          if (parsed.kind === 'lank') {
+            const reqLang = lang;
+            const url = `https://b.jw-cdn.org/apis/mediator/v1/media-items/${encodeURIComponent(reqLang)}/${encodeURIComponent(parsed.lank)}`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`동영상을 찾지 못했어요 (HTTP ${res.status})`);
+            const json = await res.json();
+            const item = json && Array.isArray(json.media) ? json.media[0] : null;
+            if (!item) throw new Error('해당 키의 동영상 정보가 비어 있어요.');
+            await fetchFromMediaItem(item);
+            return;
+          }
+
+          if (parsed.kind === 'pub') {
+            const qs = new URLSearchParams({
+              output: 'json',
+              pub: parsed.pub,
+              issue: parsed.issue || '',
+              track: parsed.track || '',
+              fileformat: 'MP4',
+              alllangs: '0',
+              langwritten: lang,
+              txtCMSLang: lang
+            });
+            const res = await fetch(`https://b.jw-cdn.org/apis/pub-media/GETPUBMEDIALINKS?${qs.toString()}`);
+            if (!res.ok) throw new Error(`동영상을 찾지 못했어요 (HTTP ${res.status})`);
+            const json = await res.json();
+            const list = json && json.files && json.files[lang] && json.files[lang].MP4;
+            const picked = pickSubtitleFile(list);
+            if (!picked) {
+              setStatus('자막(스크립트)이 없는 동영상입니다.', 'error');
+              return;
+            }
+            const vttRes = await fetch(picked.vttUrl);
+            if (!vttRes.ok) throw new Error(`자막 오류 (HTTP ${vttRes.status})`);
+            const vttText = await vttRes.text();
+            setStatus('');
+            renderMediaResult({
+              title: (list[0] && list[0].title) || parsed.pub,
+              duration: picked.duration,
+              thumbUrl: (list[0] && list[0].trackImage && list[0].trackImage.url) || '',
+              videoUrl: picked.videoUrl
+            }, vttText);
+            return;
+          }
+
+          setStatus('지원하지 않는 주소 형식이에요. jw.org 동영상 공유 링크(finder)나 미디어 키(pub-...)를 입력해 주세요.', 'error');
+        } catch (err) {
+          setStatus(err && err.message ? err.message : '불러오기에 실패했어요.', 'error');
+        } finally {
+          $('fetchBtn').disabled = false;
+        }
+      }
+
+      // VTT -> formatted script converter (matches HWIS 6 options)
+      function convertVtt(vtt, opts) {
+        let text = String(vtt || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+        // Remove WEBVTT header and cue settings/indexes when removing timestamps
+        if (opts.noTime) {
+          text = text.replace(/^\uFEFF?WEBVTT[^\n]*\n?/i, '');
+          const lines = text.split('\n');
+          const out = [];
+          for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            if (/^\s*NOTE\b/.test(line)) {
+              while (i < lines.length && lines[i].trim() !== '') i++;
+              continue;
+            }
+            if (/^\s*\d{2}:\d{2}(:\d{2})?\.\d{3}\s*-->\s*\d{2}:\d{2}(:\d{2})?\.\d{3}/.test(line)) continue;
+            if (/^\s*\d+\s*$/.test(line) && i + 1 < lines.length && /-->/.test(lines[i + 1])) continue;
+            out.push(line);
+          }
+          text = out.join('\n');
+        }
+
+        // Convert emphasis tags (<i>, <b>, <em>, <strong>, <u>, <c.*>) to [ ] or strip
+        if (opts.tagToBracket) {
+          text = text
+            .replace(/<\/?(?:i|b|em|strong|u|c(?:\.[^>\s]+)?)\b[^>]*>/gi, m => (m.startsWith('</') ? ']' : '['))
+            .replace(/<[^>]+>/g, '');
+        } else {
+          text = text.replace(/<[^>]+>/g, '');
+        }
+
+        // Decode basic HTML entities
+        text = text
+          .replace(/&nbsp;/g, ' ')
+          .replace(/&amp;/g, '&')
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>')
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;/g, "'");
+
+        // Collapse multiple blank lines
+        if (opts.noDoubleNL) {
+          text = text.replace(/\n{2,}/g, '\n').trim();
+        } else {
+          text = text.trim();
+        }
+
+        // Clean trailing/leading spaces per line
+        let lines = text.split('\n').map(l => l.trim());
+        if (opts.noDoubleNL) {
+          lines = lines.filter(l => l.length > 0);
+        }
+
+        // Join lines based on punctuation / quote options
+        const endPunctRe = /[.?!…:;)\]」』》〉。？！]$/;
+        const endQuoteRe = /["'“”‘’]$/;
+        const merged = [];
+        let quoteOpenDouble = false;
+
+        for (let i = 0; i < lines.length; i++) {
+          const cur = lines[i];
+          if (merged.length === 0) {
+            merged.push(cur);
+            const dq = (cur.match(/"/g) || []).length;
+            if (dq % 2 === 1) quoteOpenDouble = !quoteOpenDouble;
+            continue;
+          }
+          const prev = merged[merged.length - 1];
+          if (!prev || !cur) {
+            merged.push(cur);
+            continue;
+          }
+
+          let shouldJoin = false;
+          if (opts.joinInsideQuote && (quoteOpenDouble || (/[“‘][^”’]*$/.test(prev)))) {
+            shouldJoin = true;
+          } else if (opts.joinAfterQuote && endQuoteRe.test(prev)) {
+            shouldJoin = true;
+          } else if (opts.joinNonPunct && !endPunctRe.test(prev) && !endQuoteRe.test(prev)) {
+            shouldJoin = true;
+          }
+
+          if (shouldJoin) {
+            merged[merged.length - 1] = `${prev} ${cur}`.replace(/\s+/g, ' ').trim();
+          } else {
+            merged.push(cur);
+          }
+
+          const dq = (cur.match(/"/g) || []).length;
+          if (dq % 2 === 1) quoteOpenDouble = !quoteOpenDouble;
+        }
+
+        return merged.join('\n').trim();
+      }
+
+      function applyFormat() {
+        const opts = {
+          noTime: $('optNoTime').checked,
+          noDoubleNL: $('optNoDoubleNL').checked,
+          joinNonPunct: $('optJoinNonPunct').checked,
+          joinAfterQuote: $('optJoinAfterQuote').checked,
+          tagToBracket: $('optTagToBracket').checked,
+          joinInsideQuote: $('optJoinInsideQuote').checked
+        };
+        const formatted = convertVtt(rawVtt, opts);
+        $('scriptArea').value = formatted;
+        updateCounts();
+        savePrefs();
+      }
+
+      function updateCounts() {
+        const val = $('scriptArea').value || '';
+        $('charCount').textContent = `${val.length.toLocaleString()}자`;
+        $('lineCount').textContent = `${val ? val.split('\n').length.toLocaleString() : 0}줄`;
+      }
+
+      async function downloadTextFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        try {
+          const file = new File([blob], filename, { type: mime });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: filename });
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // Wire events
+      $('fetchBtn').addEventListener('click', handleFetch);
+      $('urlInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') handleFetch();
+      });
+      $('clearBtn').addEventListener('click', () => {
+        $('urlInput').value = '';
+        $('urlInput').focus();
+        setStatus('');
+      });
+      $('langSelect').addEventListener('change', () => {
+        currentLang = $('langSelect').value;
+        savePrefs();
+        loadLatestVideos();
+      });
+      $('recentLangBtn').addEventListener('click', () => {
+        const saved = localStorage.getItem('jwscript_lang');
+        if (saved && LANG_NAMES[saved]) {
+          $('langSelect').value = saved;
+          loadLatestVideos();
+        }
+      });
+      $('refreshLatestBtn').addEventListener('click', loadLatestVideos);
+      $('latestSelect').addEventListener('change', async () => {
+        const idx = $('latestSelect').value;
+        if (idx === '') return;
+        const item = latestItems[Number(idx)];
+        if (!item) return;
+        const lank = item.languageAgnosticNaturalKey || '';
+        if (lank) {
+          $('urlInput').value = `https://www.jw.org/finder?locale=${currentLang.toLowerCase()}&item=${lank}&applanguage=${currentLang}`;
+        }
+        $('fetchBtn').disabled = true;
+        setStatus('선택한 동영상 자막을 불러오는 중...');
+        try {
+          await fetchFromMediaItem(item);
+        } catch (err) {
+          setStatus(err && err.message ? err.message : '불러오기에 실패했어요.', 'error');
+        } finally {
+          $('fetchBtn').disabled = false;
+        }
+      });
+
+      OPT_IDS.forEach(id => $(id).addEventListener('change', applyFormat));
+      $('scriptArea').addEventListener('input', updateCounts);
+
+      $('copyBtn').addEventListener('click', async () => {
+        const text = $('scriptArea').value || '';
+        if (!text) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            showToast('스크립트를 복사했어요');
+            return;
+          }
+        } catch (e) {}
+        $('scriptArea').focus();
+        $('scriptArea').select();
+        try {
+          document.execCommand('copy');
+          showToast('스크립트를 복사했어요');
+        } catch (e) {
+          showToast('전체 선택했어요. 길게 눌러 복사해 주세요');
+        }
+      });
+
+      $('txtBtn').addEventListener('click', () => {
+        const text = $('scriptArea').value || '';
+        if (!text) return;
+        downloadTextFile(text, `${sanitizeFilename(currentTitle)}.txt`, 'text/plain;charset=utf-8');
+      });
+
+      $('vttBtn').addEventListener('click', () => {
+        if (!rawVtt) return;
+        downloadTextFile(rawVtt, `${sanitizeFilename(currentTitle)}.vtt`, 'text/vtt;charset=utf-8');
+      });
+
+      $('printBtn').addEventListener('click', () => {
+        window.print();
+      });
+
+      $('vttUploadBtn').addEventListener('click', () => {
+        $('vttFileInput').value = '';
+        $('vttFileInput').click();
+      });
+
+      $('vttFileInput').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          setStatus('');
+          renderMediaResult({
+            title: file.name.replace(/\.(vtt|txt)$/i, ''),
+            durationText: '직접 연 파일',
+            thumbUrl: '',
+            videoUrl: ''
+          }, String(reader.result || ''));
+        };
+        reader.readAsText(file);
+      });
+
+      // Example modal
+      $('exampleBtn').addEventListener('click', () => $('exampleModal').classList.add('open'));
+      $('closeExampleBtn').addEventListener('click', () => $('exampleModal').classList.remove('open'));
+      $('exampleModal').addEventListener('click', e => {
+        if (e.target === $('exampleModal')) $('exampleModal').classList.remove('open');
+      });
+      $('trySampleBtn').addEventListener('click', () => {
+        $('urlInput').value = 'https://www.jw.org/finder?locale=ko&item=pub-jwb-115_7_VIDEO&applanguage=KO';
+        $('exampleModal').classList.remove('open');
+        handleFetch();
+      });
+
+      loadPrefs();
+      loadLatestVideos();
+    })();
+  </script>
+</body>
+</html>
